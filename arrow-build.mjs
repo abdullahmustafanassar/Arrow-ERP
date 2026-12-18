@@ -36,11 +36,13 @@ export async function verifyDatabase(env, open = defaultOpen, deadline = 5_000) 
 if (import.meta.main) {
   try {
     const status = await verifyDatabase(process.env);
+    const procurement = await (await import('./pilot/hosted-procurement-check.mjs')).verifyHostedProcurement(process.env);
+    if (procurement === 'verified') console.log('ERP staging procurement verified: draft, independent approval and full receipt; schema rolled back.');
     await mkdir(new URL('dist/', import.meta.url), {recursive:true});
     await cp(new URL('index.html', import.meta.url), new URL('dist/index.html', import.meta.url));
     console.log(status === 'verified' ? 'Database readiness verified.' : 'Database readiness check disabled.');
   } catch (error) {
-    console.error(['Database readiness check is not configured correctly.','Database readiness check did not pass.'].includes(error.message) ? error.message : 'Build failed.');
+    console.error(['Database readiness check is not configured correctly.','Database readiness check did not pass.','ERP staging procurement check rejected its configuration.','ERP staging procurement check did not pass.'].includes(error.message) ? error.message : 'Build failed.');
     process.exitCode = 1;
   }
 }
